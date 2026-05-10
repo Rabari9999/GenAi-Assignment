@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NotebookLM Clone</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar for Document Upload -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class='bx bx-book-open'></i> NotebookLM</h2>
+            </div>
+            
+            <div class="upload-section">
+                <h3>Sources</h3>
+                <p class="subtitle">Upload PDF or CSV to create your knowledge base.</p>
+                
+                <div class="upload-dropzone" id="dropzone">
+                    <i class='bx bx-cloud-upload upload-icon'></i>
+                    <p>Click or drag file to upload</p>
+                    <input type="file" id="fileInput" accept=".pdf,.csv" hidden>
+                </div>
+                
+                <div id="uploadStatus" class="upload-status hidden">
+                    <div class="spinner"></div>
+                    <span>Processing document...</span>
+                </div>
+                
+                <div id="fileList" class="file-list">
+                    <!-- Uploaded files will appear here -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="chat-area">
+            <div class="chat-header">
+                <h2>Chat with your sources</h2>
+                <div class="status-indicator">
+                    <span class="dot offline" id="connectionDot"></span>
+                    <span id="connectionText">Awaiting Sources</span>
+                </div>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <!-- Welcome Message -->
+                <div class="message system">
+                    <div class="message-content">
+                        Hello! Please upload a PDF or CSV document from the sidebar to begin asking questions.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-input-container">
+                <form id="chatForm">
+                    <input type="text" id="messageInput" placeholder="Ask a question based on your sources..." disabled autocomplete="off">
+                    <button type="submit" id="sendBtn" disabled>
+                        <i class='bx bx-send'></i>
+                    </button>
+                </form>
+            </div>
+        </main>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
