@@ -3,70 +3,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NotebookLM Clone</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <title>NotebookLM — Enhanced RAG System</title>
+    <meta name="description" content="Production-grade RAG system with query rewriting, hybrid retrieval, LLM-as-a-judge, and corrective retrieval loops.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="app-container">
-        <!-- Sidebar for Document Upload -->
+
+        <!-- ── Sidebar ──────────────────────────────────────────────────── -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <h2><i class='bx bx-book-open'></i> NotebookLM</h2>
+                <div class="logo">
+                    <i class='bx bx-atom'></i>
+                    <span>NotebookLM <sup class="badge-pro">Enhanced</sup></span>
+                </div>
             </div>
-            
+
+            <!-- Source Upload -->
             <div class="upload-section">
-                <h3>Sources</h3>
-                <p class="subtitle">Upload PDF or CSV to create your knowledge base.</p>
-                
+                <div class="section-label">
+                    <i class='bx bx-folder-open'></i>
+                    <span>Sources</span>
+                </div>
+                <p class="subtitle">Upload a PDF or CSV to build your knowledge base.</p>
+
                 <div class="upload-dropzone" id="dropzone">
-                    <i class='bx bx-cloud-upload upload-icon'></i>
-                    <p>Click or drag file to upload</p>
+                    <div class="dropzone-inner">
+                        <i class='bx bx-cloud-upload upload-icon'></i>
+                        <p class="dropzone-title">Drop file here</p>
+                        <p class="dropzone-sub">PDF or CSV · up to 50 MB</p>
+                    </div>
                     <input type="file" id="fileInput" accept=".pdf,.csv" hidden>
                 </div>
-                
-                <div id="uploadStatus" class="upload-status hidden">
-                    <div class="spinner"></div>
-                    <span>Processing document...</span>
+
+                <!-- 6.8 Indexing Status: step-by-step progress panel -->
+                <div id="indexingPanel" class="indexing-panel hidden">
+                    <div class="indexing-header">
+                        <div class="spinner-ring"></div>
+                        <span id="indexingStageLabel">Processing…</span>
+                    </div>
+                    <div class="step-progress">
+                        <div class="step" id="step-0" data-label="Uploading">
+                            <div class="step-dot"><i class='bx bx-upload'></i></div>
+                            <span>Uploading</span>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step" id="step-1" data-label="Parsing">
+                            <div class="step-dot"><i class='bx bx-file-find'></i></div>
+                            <span>Parsing</span>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step" id="step-2" data-label="Chunking">
+                            <div class="step-dot"><i class='bx bx-grid-alt'></i></div>
+                            <span>Chunking</span>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step" id="step-3" data-label="Creating embeddings">
+                            <div class="step-dot"><i class='bx bx-brain'></i></div>
+                            <span>Embeddings</span>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step" id="step-4" data-label="Saving to vector DB">
+                            <div class="step-dot"><i class='bx bx-data'></i></div>
+                            <span>Vector DB</span>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step" id="step-5" data-label="Completed">
+                            <div class="step-dot"><i class='bx bx-check-circle'></i></div>
+                            <span>Done</span>
+                        </div>
+                    </div>
                 </div>
-                
-                <div id="fileList" class="file-list">
-                    <!-- Uploaded files will appear here -->
+
+                <!-- File list -->
+                <div id="fileList" class="file-list"></div>
+            </div>
+
+            <!-- Pipeline info -->
+            <div class="pipeline-info">
+                <div class="section-label">
+                    <i class='bx bx-git-branch'></i>
+                    <span>Active Pipeline</span>
                 </div>
+                <ul class="pipeline-steps-list">
+                    <li><i class='bx bx-check'></i> Query Rewriting</li>
+                    <li><i class='bx bx-check'></i> Multi-Query Generation</li>
+                    <li><i class='bx bx-check'></i> Hybrid Retrieval (BM25 + Vector)</li>
+                    <li><i class='bx bx-check'></i> LLM-as-a-Judge</li>
+                    <li><i class='bx bx-check'></i> Corrective RAG Loop</li>
+                    <li><i class='bx bx-check'></i> Hallucination Prevention</li>
+                </ul>
             </div>
         </aside>
 
-        <!-- Main Chat Area -->
+        <!-- ── Main Chat Area ────────────────────────────────────────────── -->
         <main class="chat-area">
             <div class="chat-header">
-                <h2>Chat with your sources</h2>
+                <div class="chat-header-left">
+                    <h1>Chat with your sources</h1>
+                    <p class="chat-subtitle">Production-grade RAG · Grounded answers only</p>
+                </div>
                 <div class="status-indicator">
                     <span class="dot offline" id="connectionDot"></span>
                     <span id="connectionText">Awaiting Sources</span>
                 </div>
             </div>
-            
+
             <div class="chat-messages" id="chatMessages">
-                <!-- Welcome Message -->
-                <div class="message system">
+                <!-- Welcome -->
+                <div class="message system" id="welcomeMsg">
+                    <div class="message-avatar"><i class='bx bx-atom'></i></div>
                     <div class="message-content">
-                        Hello! Please upload a PDF or CSV document from the sidebar to begin asking questions.
+                        <p>Welcome to the <strong>Enhanced RAG System</strong>. Upload a PDF or CSV in the sidebar to get started.</p>
+                        <p style="margin-top:0.5rem; font-size:0.85rem; opacity:0.75;">This system uses query rewriting, multi-query generation, hybrid retrieval, and LLM-as-a-judge to give you accurate, grounded answers.</p>
                     </div>
                 </div>
             </div>
-            
+
             <div class="chat-input-container">
+                <!-- Rewritten query indicator -->
+                <div id="rewriteIndicator" class="rewrite-indicator hidden">
+                    <i class='bx bx-edit-alt'></i>
+                    <span id="rewriteText">Rewriting query…</span>
+                </div>
                 <form id="chatForm">
-                    <input type="text" id="messageInput" placeholder="Ask a question based on your sources..." disabled autocomplete="off">
-                    <button type="submit" id="sendBtn" disabled>
+                    <input
+                        type="text"
+                        id="messageInput"
+                        placeholder="Ask a question about your documents…"
+                        disabled
+                        autocomplete="off"
+                        id="messageInput"
+                    >
+                    <button type="submit" id="sendBtn" disabled title="Send message">
                         <i class='bx bx-send'></i>
                     </button>
                 </form>
             </div>
         </main>
     </div>
-    
+
     <script src="script.js"></script>
 </body>
 </html>
